@@ -56,7 +56,6 @@ public class CasketSoundsPlugin extends Plugin
 	@Override
 	protected void shutDown() throws Exception
 	{
-		soundEngine.close();
 		log.info("CasketSounds stopped!");
 	}
 
@@ -65,20 +64,24 @@ public class CasketSoundsPlugin extends Plugin
 		if (chatMessage.getType() == ChatMessageType.MESBOX && chatMessage.getMessage().toLowerCase().contains("casket")) {
 			int whichSound = ThreadLocalRandom.current().nextInt(1, 4);
 
+			final Sound sound;
 			switch(whichSound)
 			{
 				case(2):
 					log.info("Playing CASKET2 sound.");
-					soundEngine.playClip(Sound.CASKET2);
+					sound = Sound.CASKET2;
 					break;
 				case(3):
 					log.info("Playing CASKET3 sound.");
-					soundEngine.playClip(Sound.CASKET3);
+					sound = Sound.CASKET3;
 					break;
 				default:
 					log.info("Playing default CASKET sound.");
-					soundEngine.playClip(Sound.CASKET);
+					sound = Sound.CASKET;
 			}
+
+			// Opening the audio line blocks, so it must not happen on the client thread that called us
+			executor.execute(() -> soundEngine.playClip(sound));
 		}
 	}
 
